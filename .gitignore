@@ -1,0 +1,15 @@
+# dependencies
+node_modules
+package-lock.json
+yarn.lock
+
+# production builds
+dist
+build
+
+# environment variables
+.env
+
+# system files
+.DS_Store
+Thumbs.db

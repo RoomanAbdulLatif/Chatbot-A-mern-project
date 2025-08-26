@@ -1,10 +1,7 @@
 import { NextFunction, Response,Request } from "express";
 import User from "../models/User.js"
 import { configureOpenAI } from "../config/openai-config.js";
-// import {OpenAIApi,ChatCompletionRequestMessage} from "openai"
 import { ChatCompletionMessageParam } from "openai/resources/chat/completions"; // new SDK type
-
-// import { configureOpenAI } from "../config/openai-config.js";
 
 export const generateChatCompletion=async(
   req: Request,res: Response,next: NextFunction
@@ -16,8 +13,6 @@ export const generateChatCompletion=async(
     const user=await User.findById(res.locals.jwtData.id);
   if(!user){
     return res.status(401).json({message:"User not registered or token malfunctioned"})};
-    //grab chats of user
-    // const chats=user.chats.map(({role,content})=>({role,content})) as ChatCompletionRequestMessage[];
     const chats: ChatCompletionMessageParam[] = user.chats.map(({ role, content }) => {
       if (role === "user" || role === "assistant" ) {
         return { role, content };
@@ -26,38 +21,20 @@ export const generateChatCompletion=async(
     });
     chats.push({content:message,role:"user"});
     user.chats.push({content:message,role:"user"})
-    //send all chats with new one to openAI API
-
-// const config=configureOpenAI();
-// const openai=new OpenAIApi(config);
-const openai=configureOpenAI();
-// const chatResponse=await openai.createChatCompletion({
-//   model:"gpt-3.5-turbo",
-//   messages: chats,
-// })
-
-  try {
-    // const chatResponse = await openai.createChatCompletion({
-    //   model: "gpt-3.5-turbo",
-    //   messages: chats,
+    const openai=configureOpenAI();
+    try {
     const chatResponse = await openai.chat.completions.create({
-      model: "deepseek/deepseek-r1-0528:free", // ✅ default model
+      model: "deepseek/deepseek-r1-0528:free", 
       messages: chats,
 
     });
-    // user.chats.push(chatResponse.data.choices[0].message);
+    
     const reply = chatResponse.choices[0].message;
-
-      // Save assistant reply
-      user.chats.push(reply);
+    user.chats.push(reply);
 
   } catch (error: any) {
     console.error("OpenAI API error:", error.response?.data || error.message);
   }
-
-
-    //get latest response
-  // user.chats.push(chatResponse.data.choices[0].message);
   await user.save();
   return res.status(200).json({chats:user.chats})
 

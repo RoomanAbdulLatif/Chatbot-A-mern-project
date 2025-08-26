@@ -1,18 +1,3 @@
-// import { Configuration } from "openai";
-
-// export function configureOpenAI(){
-//   const config=new Configuration(
-//     {
-//       apiKey:process.env.OPEN_AI_SECRET,
-//       organization:process.env.OPENAI_ORGANIZATION_ID,
-//     }
-//   )
-//   console.log(config);
-//   return config;
-// }
-// config/openai-config.js
-// config/openai-config.js
-// config/openai-config.ts
 import OpenAI from "openai";
 
 export function configureOpenAI() {

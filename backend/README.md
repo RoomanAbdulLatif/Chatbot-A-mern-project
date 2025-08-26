@@ -1,11 +1,7 @@
+MERN Stack AI Chatbot
 
-# MERN Stack AI Chatbot
+An AI chatbot application built using the MERN stack and OpenAI, inspired by ChatGPT. (Note-In this project, DeepSeek is used as a free model provider.) I
 
-This is an AI Chatbot application, inspired by ChatGPT, by using MERN Stack and OpenAI
+The application provides personalized chatbot interactions, where all user messages are stored in a database and can be retrieved or deleted when needed.
 
-It's a customized chatbot where each message of the user is stored in DB and can be retrieved and deleted.
-
-It's a completely secure application using JWT Tokens, HTTP-Only Cookies, Signed Cookies, Password Encryption, and Middleware Chains.
-
-Contributions are welcome
-
+Security is fully integrated through JWT-based authentication, HTTP-only cookies, signed cookies, password encryption, and middleware chains, ensuring safe and reliable communication.
