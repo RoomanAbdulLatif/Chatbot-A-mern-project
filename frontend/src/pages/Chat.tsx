@@ -1,0 +1,109 @@
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {Box,Avatar,Typography,Button,IconButton} from "@mui/material"
+import { useAuth } from '../context/AuthContext';
+import {red} from "@mui/material/colors"
+import Chatitem from '../components/chat/Chatitem';
+import {IoMdSend}  from "react-icons/io"
+import { delChat, getChat, sendChatRequest } from '../helpers/api-communicator';
+import toast from 'react-hot-toast';
+import {useNavigate} from "react-router-dom"
+
+type Message={
+  role: "user" | "assistant";
+  content: string;
+}
+function Chat() {
+  const navigate=useNavigate();
+  const inputRef=useRef<HTMLInputElement | null>(null)
+  const auth=useAuth();
+  const [chatMessages,setChatMessages]=useState<Message[]>([])
+  const handleSubmit=async()=>{
+    if (!inputRef.current) return; 
+    const content=inputRef.current?.value as string;
+    if(inputRef && inputRef.current){
+      inputRef.current.value="";
+    }
+    console.log("the content is",content)
+    const newMessage:Message={role:"user",content};
+    setChatMessages((prev)=>[...prev,newMessage])
+  //   if (!inputRef.current) return; // safety check
+  // const content = inputRef.current.value.trim();
+  // if (!content) return; // prevent empty messages
+
+  // inputRef.current.value = ""; // clear input
+
+  // const newMessage: Message = { role: "user", content };
+  // setChatMessages((prev) => [...prev, newMessage]);
+  const chatData=await sendChatRequest(content);
+  setChatMessages([...chatData.chats])
+  }
+  const handleDeleteChats=async()=>{
+    try{
+      toast.loading("Deleting Chats",{id:"delchats"});
+await delChat();
+setChatMessages([]);
+toast.success("Deleted Chats Successfully",{id:"delchats"});
+    }
+    catch(err){
+      console.log(err)
+      toast.error("Deleting Chats Failed",{id:"delchats"});
+    }
+  }
+  useLayoutEffect(()=>{
+    if(auth?.isLoggedIn && auth.user){
+      toast.loading("Loading Chats",{id:"loadchats"});
+      getChat().then((data)=>{
+        setChatMessages([...data.chats]);
+        toast.success("Successfully Loaded Chats",{id:"loadchats"})
+      }).catch(err=>{
+        console.log(err)
+        toast.error("Loading Failed",{id:"loadchats"});
+    })
+    }
+  },[auth])
+
+  useEffect(()=>{
+    if(!auth?.user){
+      navigate("/login");
+    }
+  },[auth])
+  return (
+  <Box sx={{display:"flex",flex:1,width:"100%",height:"100%",mt:7,gap:3,overflowX:"hidden",}}>
+    <Box sx={{display:{md:"flex",xs:"none",sm:"none"},flex:0.2}}>
+<Box sx={{display:"flex" , width:"100%",height:"60vh",bgcolor:"rgb(17,29,39)",borderRadius:5,flexDirection:"column",mx:3,}}>
+  <Avatar sx={{mx:"auto",my:3,bgcolor:"white",color:"black",fontWeight:700,}}>{auth?.user?.name[0]}{auth?.user?.name.split(" ")[1][0]}</Avatar>
+  <Typography sx={{mx:"auto",fontFamily:"work sans"}}>
+You are talking to a ChatBOT
+  </Typography>
+  <Typography sx={{mx:"auto",fontFamily:"work sans",my:4,p:3}}>
+You can ask some questions related to knowledge, Business, Advices, Education, etc. But avoid sharing personal information
+  </Typography>
+  <Button onClick={handleDeleteChats} sx={{width:"200px", my: "auto", color:"white",fontWeight:"700",borderRadius:3,mx:"auto",bgcolor:red[300],":hover":{bgcolor:red.A400},}}>Clear Conversation</Button>
+
+
+</Box>
+    </Box>
+    <Box sx={{display:"flex",flex:{md:0.8,xs:1,sm:1},flexDirection:"column"}}>
+      <Typography sx={{textAlign:"center",fontSize:"40px",color:"white",mb:2,mx:"auto", fontWeight:"600",}}>
+Model - GPT 3.5 Turbo
+      </Typography>
+       <Box sx={{width:"100%",height:"60vh",borderRadius:3,mx:"auto",display:"flex",flexDirection:"column",overflow:"scroll",overflowX:"hidden",overflowY:"auto",scrollBehavior:"smooth",}}>
+       {chatMessages.map((chat, index) => (
+  <div key={index}>
+    
+    <Chatitem content={chat.content} role={chat.role} key={index}/>
+  </div>
+))}
+
+       </Box>
+       <div style={{width:"100%",padding:"20px",borderRadius:8,backgroundColor:"rgb(17,27,39)", display:"flex",marginRight:"auto",}}><input ref={inputRef} type="text" style={{width:'100%',backgroundColor:"transparent",padding:"10px",border:"none",outline:"none",color:"white",fontSize:"20px",}}/>
+       <IconButton onClick={handleSubmit} sx={{ml:"auto",color:"white",paddingX:"25px"}}>
+        <IoMdSend />
+        </IconButton></div>
+       
+    </Box>
+  </Box>
+  )
+}
+
+export default Chat
